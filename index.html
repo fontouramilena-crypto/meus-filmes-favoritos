@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineAção — Filmes de Carros & Crimes</title>
+  <style>
+    /* ── Reset & Base ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-dark:    #0f0f0f;
+      --bg-card:    #1a1a1a;
+      --bg-header:  #111111;
+      --accent:     #e50914;
+      --accent-2:   #ff6b00;
+      --text-main:  #f1f1f1;
+      --text-muted: #aaaaaa;
+      --border:     #2a2a2a;
+      --radius:     10px;
+      --shadow:     0 4px 24px rgba(0,0,0,.55);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-header);
+      border-bottom: 2px solid var(--accent);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 16px rgba(229,9,20,.25);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+    }
+
+    .logo-text span { color: var(--accent); }
+
+    /* Search bar */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: #222;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      width: 340px;
+      transition: border-color .2s;
+    }
+
+    .search-bar:focus-within { border-color: var(--accent); }
+
+    .search-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      padding: 8px 16px;
+      font-size: .9rem;
+    }
+
+    .search-bar button {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: .9rem;
+      transition: background .2s;
+    }
+
+    .search-bar button:hover { background: #c0000f; }
+
+    /* Nav icons */
+    .header-icons { display: flex; gap: 14px; align-items: center; }
+
+    .header-icons button {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: color .2s, border-color .2s;
+    }
+
+    .header-icons button:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ── Category Tabs ───────────────────────────────────────────── */
+    .categories {
+      display: flex;
+      gap: 10px;
+      padding: 16px 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: var(--bg-dark);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .categories::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      flex-shrink: 0;
+      background: #222;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 20px;
+      padding: 6px 18px;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background .2s, border-color .2s, color .2s;
+    }
+
+    .cat-btn:hover,
+    .cat-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── Hero Banner ─────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      margin: 24px 24px 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: linear-gradient(135deg, #1a0000 0%, #0f0f0f 60%, #1a0a00 100%);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 48px;
+      gap: 32px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='1' fill='%23e50914' opacity='.15'/%3E%3C/svg%3E") repeat;
+      pointer-events: none;
+    }
+
+    .hero-text { position: relative; z-index: 1; }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .hero-title span { color: var(--accent); }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: .95rem;
+      max-width: 480px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .hero-actions { display: flex; gap: 12px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 24px;
+      font-size: .9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+
+    .btn-primary:hover { background: #c0000f; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 24px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hero-stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .stat-item {
+      text-align: center;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 24px;
+    }
+
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: .75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ── Section Title ───────────────────────────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 24px 14px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .see-all {
+      color: var(--accent);
+      font-size: .85rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+
+    .see-all:hover { opacity: .75; }
+
+    /* ── Video Grid ──────────────────────────────────────────────── */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 0 24px 32px;
+    }
+
+    /* ── Video Card ──────────────────────────────────────────────── */
+    .video-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform .22s, box-shadow .22s, border-color .22s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .video-card:hover {
+      transform: translateY(-5px) scale(1.015);
+      box-shadow: var(--shadow);
+      border-color: var(--accent);
+    }
+
+    /* iframe wrapper — 16:9 */
+    .iframe-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+    }
+
+    .iframe-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Overlay play button (shown before click) */
+    .iframe-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, rgba(0,0,0,.6) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity .2s;
+      z-index: 2;
+    }
+
+    .iframe-overlay.hidden { opacity: 0; pointer-events: none; }
+
+    .play-btn {
+      width: 60px;
+      height: 60px;
+      background: rgba(229,9,20,.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      color: #fff;
+      transition: transform .2s, background .2s;
+      box-shadow: 0 0 30px rgba(229,9,20,.5);
+    }
+
+    .video-card:hover .play-btn {
+      transform: scale(1.12);
+      background: var(--accent);
+    }
+
+    /* Badge */
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 3;
+      background: var(--accent);
+      color: #fff;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .card-badge.crime  { background: #7c3aed; }
+    .card-badge.action { background: var(--accent); }
+    .card-badge.race   { background: var(--accent-2); }
+
+    /* Duration chip */
+    .duration {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 3;
+      background: rgba(0,0,0,.8);
+      color: #fff;
+      font-size: .72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Card body */
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .channel-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .card-info { flex: 1; min-width: 0; }
+
+    .card-title {
+      font-size: .92rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      font-size: .78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-meta .channel-name { color: #ccc; font-weight: 500; }
+
+    /* Rating stars */
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .stars { color: #fbbf24; font-size: .8rem; }
+    .rating-num { font-size: .78rem; color: var(--text-muted); }
+
+    /* ── Featured (large card) ───────────────────────────────────── */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      padding: 0 24px 32px;
+    }
+
+    .featured-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color .22s, box-shadow .22s;
+    }
+
+    .featured-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .featured-card .iframe-wrapper { padding-top: 52%; }
+
+    .featured-card .card-body { padding: 18px 20px 20px; }
+
+    .featured-card .card-title {
+      font-size: 1.1rem;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Side list */
+    .side-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .side-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      gap: 0;
+      transition: border-color .2s;
+      cursor: pointer;
+    }
+
+    .side-card:hover { border-color: var(--accent); }
+
+    .side-thumb {
+      position: relative;
+      width: 140px;
+      flex-shrink: 0;
+    }
+
+    .side-thumb iframe {
+      width: 140px;
+      height: 90px;
+      border: none;
+      display: block;
+      pointer-events: none;
+    }
+
+    .side-thumb .duration {
+      bottom: 4px;
+      right: 4px;
+    }
+
+    .side-info {
+      padding: 10px 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .side-title {
+      font-size: .82rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .side-meta { font-size: .72rem; color: var(--text-muted); }
+
+    /* ── Modal Player ────────────────────────────────────────────── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.88);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 900px;
+      overflow: hidden;
+      box-shadow: 0 8px 60px rgba(0,0,0,.8);
+      animation: modalIn .25s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(.94); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title { font-size: 1rem; font-weight: 700; }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: color .2s;
+    }
+
+    .modal-close:hover { color: var(--accent); }
+
+    .modal-player {
+      position: relative;
+      padding-top: 56.25%;
+    }
+
+    .modal-player iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .modal-desc { font-size: .85rem; color: var(--text-muted); max-width: 600px; }
+
+    .modal-actions { display: flex; gap: 10px; }
+
+    .modal-actions button {
+      background: #2a2a2a;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 7px 16px;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+
+    .modal-actions button:hover { background: var(--accent); border-color: var(--accent); }
+
+    /* ── Footer ──────────────────────────────────────────────────── */
+    footer {
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: .82rem;
+    }
+
+    footer strong { color: var(--accent); }
+
+    /* ── Responsive ──────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .featured-grid { grid-template-columns: 1fr; }
+      .side-list { display: grid; grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .hero { flex-direction: column; padding: 24px; }
+      .hero-stats { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+      .search-bar { width: 200px; }
+      .video-grid { grid-template-columns: 1fr; }
+      .side-list { grid-template-columns: 1fr; }
+    }
+
+    /* ── Scrollbar ───────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════════════════════════════ -->
+  <header>
+    <a class="logo" href="#">
+      <div class="logo-icon">🎬</div>
+      <span class="logo-text">Cine<span>Ação</span></span>
+    </a>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Buscar filmes, trailers..." />
+      <button onclick="filterCards()">🔍</button>
+    </div>
+
+    <div class="header-icons">
+      <button title="Notificações">🔔</button>
+      <button title="Perfil">👤</button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       CATEGORY TABS
+  ══════════════════════════════════════════════════════════════════ -->
+  <nav class="categories">
+    <button class="cat-btn active" onclick="filterCategory(this, 'all')">Todos</button>
+    <button class="cat-btn" onclick="filterCategory(this, 'race')">🏎️ Corridas</button>
+    <button class="cat-btn" onclick="filterCategory(this, 'crime')">🔫 Crimes</button>
+    <button class="cat-btn" onclick="filterCategory(this, 'action')">💥 Ação Pura</button>
+    <button class="cat-btn" onclick="filterCategory(this, 'heist')">💰 Assaltos</button>
+    <button class="cat-btn" onclick="filterCategory(this, 'thriller')">🕵️ Thriller</button>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       HERO BANNER
+  ══════════════════════════════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-badge">🔥 Em destaque</div>
+      <h1 class="hero-title">Adrenalina ao<br><span>Máximo</span></h1>
+      <p class="hero-desc">
+        Os melhores trailers de filmes com perseguições insanas, crimes eletrizantes
+        e ação sem parar. Tudo em um só lugar — assista agora.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="openModal('32RAq6JzY-w','Fast X — Trailer Oficial','O fim da estrada começa. A décima parte da saga Fast &amp; Furious.')">▶ Assistir Destaque</button>
+        <button class="btn-secondary" onclick="document.getElementById('grid-section').scrollIntoView({behavior:'smooth'})">Ver Todos</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">12+</div>
+        <div class="stat-label">Filmes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4K</div>
+        <div class="stat-label">Qualidade</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Ação</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       FEATURED — DESTAQUE DO DIA
+  ══════════════════════════════════════════════════════════════════ -->
+  <div class="section-header">
+    <h2 class="section-title">Destaque do Dia</h2>
+    <a class="see-all" href="#">Ver todos →</a>
+  </div>
+
+  <div class="featured-grid">
+    <!-- Large featured card -->
+    <div class="featured-card" onclick="openModal('32RAq6JzY-w','Fast X — Trailer Oficial','O fim da estrada começa. A décima parte da saga Fast &amp; Furious chega com mais explosões, carros e traições.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay" id="ov-featured">
+          <div class="play-btn">▶</div>
+        </div>
+        <span class="card-badge race">Corrida</span>
+        <span class="duration">2:30</span>
+        <iframe
+          src="https://www.youtube.com/embed/32RAq6JzY-w?rel=0&modestbranding=1"
+          title="Fast X Trailer"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          loading="lazy">
+        </iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#e50914,#ff6b00)">F</div>
+        <div class="card-info">
+          <div class="card-title">Fast X — O Fim da Estrada | Trailer Oficial</div>
+          <div class="card-meta">
+            <span class="channel-name">Universal Pictures</span>
+            <span>234M visualizações · 2023</span>
+          </div>
+          <div class="rating">
+            <span class="stars">★★★★★</span>
+            <span class="rating-num">9.1 / 10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side list -->
+    <div class="side-list">
+      <div class="side-card" onclick="openModal('hKSV66DBTdA','Crime 101 — Trailer Oficial','Um thriller criminal tenso ambientado em Los Angeles com Chris Hemsworth e Mark Ruffalo.')">
+        <div class="side-thumb">
+          <iframe src="https://www.youtube.com/embed/hKSV66DBTdA?rel=0&modestbranding=1" title="Crime 101" loading="lazy" allowfullscreen></iframe>
+          <span class="duration">2:15</span>
+        </div>
+        <div class="side-info">
+          <div class="side-title">Crime 101 — Trailer Oficial | Prime Video</div>
+          <div class="side-meta">Amazon MGM · 2026 · 45M views</div>
+        </div>
+      </div>
+
+      <div class="side-card" onclick="openModal('hEJnMQG9ev8','Mad Max: Fury Road — Trailer Principal','Uma perseguição épica pelo deserto pós-apocalíptico.')">
+        <div class="side-thumb">
+          <iframe src="https://www.youtube.com/embed/hEJnMQG9ev8?rel=0&modestbranding=1" title="Mad Max Fury Road" loading="lazy" allowfullscreen></iframe>
+          <span class="duration">2:45</span>
+        </div>
+        <div class="side-info">
+          <div class="side-title">Mad Max: Fury Road — Trailer Principal HD</div>
+          <div class="side-meta">Warner Bros · 2015 · 89M views</div>
+        </div>
+      </div>
+
+      <div class="side-card" onclick="openModal('Skpu5HaVkOc','Furious 7 — Trailer Oficial','A despedida emocionante de Paul Walker em uma aventura global.')">
+        <div class="side-thumb">
+          <iframe src="https://www.youtube.com/embed/Skpu5HaVkOc?rel=0&modestbranding=1" title="Furious 7" loading="lazy" allowfullscreen></iframe>
+          <span class="duration">3:02</span>
+        </div>
+        <div class="side-info">
+          <div class="side-title">Furious 7 — Trailer Oficial HD</div>
+          <div class="side-meta">Universal Pictures · 2014 · 120M views</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       MAIN VIDEO GRID
+  ══════════════════════════════════════════════════════════════════ -->
+  <div class="section-header" id="grid-section">
+    <h2 class="section-title">Todos os Filmes</h2>
+    <a class="see-all" href="#">Ordenar ↕</a>
+  </div>
+
+  <div class="video-grid" id="videoGrid">
+
+    <!-- Card 1 — Fast X -->
+    <div class="video-card" data-cat="race" onclick="openModal('32RAq6JzY-w','Fast X — Trailer Oficial','O fim da estrada começa. A décima parte da saga Fast &amp; Furious.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge race">Corrida</span>
+        <span class="duration">2:30</span>
+        <iframe src="https://www.youtube.com/embed/32RAq6JzY-w?rel=0&modestbranding=1" title="Fast X" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#e50914,#ff6b00)">F</div>
+        <div class="card-info">
+          <div class="card-title">Fast X — O Fim da Estrada</div>
+          <div class="card-meta">
+            <span class="channel-name">Universal Pictures</span>
+            <span>234M views · 2023</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★★</span><span class="rating-num">9.1</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 — Furious 7 -->
+    <div class="video-card" data-cat="race" onclick="openModal('Skpu5HaVkOc','Furious 7 — Trailer Oficial','A despedida emocionante de Paul Walker em uma aventura global cheia de ação.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge race">Corrida</span>
+        <span class="duration">3:02</span>
+        <iframe src="https://www.youtube.com/embed/Skpu5HaVkOc?rel=0&modestbranding=1" title="Furious 7" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#ff6b00,#e50914)">F</div>
+        <div class="card-info">
+          <div class="card-title">Furious 7 — Trailer Oficial HD</div>
+          <div class="card-meta">
+            <span class="channel-name">Universal Pictures</span>
+            <span>120M views · 2014</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★★</span><span class="rating-num">9.4</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 — Fast & Furious 8 -->
+    <div class="video-card" data-cat="race" onclick="openModal('uisBaTkQAEs','Velozes &amp; Furiosos 8 — Trailer Oficial','Dom Toretto traindo a família? Ação e carros em todo lugar.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge race">Corrida</span>
+        <span class="duration">2:52</span>
+        <iframe src="https://www.youtube.com/embed/uisBaTkQAEs?rel=0&modestbranding=1" title="Fast 8" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#ff6b00,#fbbf24)">V</div>
+        <div class="card-info">
+          <div class="card-title">Velozes &amp; Furiosos 8 — Trailer 1</div>
+          <div class="card-meta">
+            <span class="channel-name">Universal Pictures</span>
+            <span>198M views · 2016</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★☆</span><span class="rating-num">8.7</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 — Mad Max Fury Road -->
+    <div class="video-card" data-cat="action" onclick="openModal('hEJnMQG9ev8','Mad Max: Fury Road — Trailer Principal','Uma perseguição épica pelo deserto pós-apocalíptico com Tom Hardy e Charlize Theron.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge action">Ação</span>
+        <span class="duration">2:45</span>
+        <iframe src="https://www.youtube.com/embed/hEJnMQG9ev8?rel=0&modestbranding=1" title="Mad Max" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#7c3aed,#e50914)">M</div>
+        <div class="card-info">
+          <div class="card-title">Mad Max: Fury Road — Trailer Principal</div>
+          <div class="card-meta">
+            <span class="channel-name">Warner Bros. Pictures</span>
+            <span>89M views · 2015</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★★</span><span class="rating-num">9.8</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 — Crime 101 -->
+    <div class="video-card" data-cat="crime" onclick="openModal('hKSV66DBTdA','Crime 101 — Trailer Oficial','Um thriller criminal tenso ambientado em Los Angeles com Chris Hemsworth e Mark Ruffalo.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge crime">Crime</span>
+        <span class="duration">2:15</span>
+        <iframe src="https://www.youtube.com/embed/hKSV66DBTdA?rel=0&modestbranding=1" title="Crime 101" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">C</div>
+        <div class="card-info">
+          <div class="card-title">Crime 101 — Trailer Oficial | Prime Video</div>
+          <div class="card-meta">
+            <span class="channel-name">Amazon MGM Studios</span>
+            <span>45M views · 2026</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★☆</span><span class="rating-num">8.9</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6 — Crime 101 (5 min) -->
+    <div class="video-card" data-cat="crime" onclick="openModal('h8P-cha5YWQ','Crime 101 — 5 Minutos de Cenas Exclusivas','Veja 5 minutos de cenas exclusivas do thriller criminal mais aguardado de 2026.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge crime">Crime</span>
+        <span class="duration">5:00</span>
+        <iframe src="https://www.youtube.com/embed/h8P-cha5YWQ?rel=0&modestbranding=1" title="Crime 101 Extended" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">C</div>
+        <div class="card-info">
+          <div class="card-title">Crime 101 — 5 Minutos (4K Ultra HD)</div>
+          <div class="card-meta">
+            <span class="channel-name">FilmSpot Official</span>
+            <span>18M views · 2026</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★☆</span><span class="rating-num">8.5</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 7 — Crime 101 Dolby -->
+    <div class="video-card" data-cat="thriller" onclick="openModal('y-JphrOTdG0','Crime 101 — Dolby Cinema','Descubra Crime 101 em Dolby Cinema — uma experiência audiovisual imersiva.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge action">Thriller</span>
+        <span class="duration">2:08</span>
+        <iframe src="https://www.youtube.com/embed/y-JphrOTdG0?rel=0&modestbranding=1" title="Crime 101 Dolby" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#0ea5e9,#7c3aed)">D</div>
+        <div class="card-info">
+          <div class="card-title">Crime 101 — Dolby Cinema Oficial</div>
+          <div class="card-meta">
+            <span class="channel-name">Dolby</span>
+            <span>12M views · 2025</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★☆</span><span class="rating-num">8.6</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 8 — Crime 101 4K HDR -->
+    <div class="video-card" data-cat="thriller" onclick="openModal('Y1f87m3-1d4','Crime 101 — 4K HDR Trailer','Trailer em 4K HDR com áudio Dolby 5.1 de Crime 101.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge action">Thriller</span>
+        <span class="duration">2:20</span>
+        <iframe src="https://www.youtube.com/embed/Y1f87m3-1d4?rel=0&modestbranding=1" title="Crime 101 4K" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#0ea5e9,#06b6d4)">H</div>
+        <div class="card-info">
+          <div class="card-title">Crime 101 — Trailer 4K HDR | Dolby 5.1</div>
+          <div class="card-meta">
+            <span class="channel-name">HDR Cinema</span>
+            <span>8M views · 2026</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★★</span><span class="rating-num">9.0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 9 — Crime 101 Official -->
+    <div class="video-card" data-cat="crime" onclick="openModal('f5y-cziwmMw','Crime 101 — Trailer Completo','Trailer completo do thriller criminal Crime 101.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge crime">Crime</span>
+        <span class="duration">2:30</span>
+        <iframe src="https://www.youtube.com/embed/f5y-cziwmMw?rel=0&modestbranding=1" title="Crime 101 Full" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#e50914,#7c3aed)">C</div>
+        <div class="card-info">
+          <div class="card-title">Crime 101 — Trailer Completo Oficial</div>
+          <div class="card-meta">
+            <span class="channel-name">Crime 101 Official</span>
+            <span>22M views · 2025</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★☆</span><span class="rating-num">8.8</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 10 — Best Action Trailers 2025/2026 -->
+    <div class="video-card" data-cat="action" onclick="openModal('Sl4kL_S4hfQ','Melhores Filmes de Ação 2025 &amp; 2026','Compilação dos melhores trailers de filmes de ação e thriller de 2025 e 2026.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge action">Ação</span>
+        <span class="duration">15:00</span>
+        <iframe src="https://www.youtube.com/embed/Sl4kL_S4hfQ?rel=0&modestbranding=1" title="Best Action 2025" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#fbbf24,#e50914)">A</div>
+        <div class="card-info">
+          <div class="card-title">Melhores Filmes de Ação 2025 &amp; 2026 (Trailers)</div>
+          <div class="card-meta">
+            <span class="channel-name">Action Trailers</span>
+            <span>67M views · 2025</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★★</span><span class="rating-num">9.3</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 11 — Crime 101 (Heist) -->
+    <div class="video-card" data-cat="heist" onclick="openModal('hKSV66DBTdA','Crime 101 — O Assalto Perfeito','Um ladrão que sempre tem uma saída. Crime 101 no Prime Video.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge" style="background:#16a34a">Assalto</span>
+        <span class="duration">2:15</span>
+        <iframe src="https://www.youtube.com/embed/hKSV66DBTdA?rel=0&modestbranding=1" title="Crime 101 Heist" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#16a34a,#0ea5e9)">H</div>
+        <div class="card-info">
+          <div class="card-title">Crime 101 — O Assalto Perfeito | Prime Video</div>
+          <div class="card-meta">
+            <span class="channel-name">Prime Video BR</span>
+            <span>31M views · 2026</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★☆</span><span class="rating-num">8.9</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 12 — Fast & Furious Classic -->
+    <div class="video-card" data-cat="race" onclick="openModal('uisBaTkQAEs','Velozes &amp; Furiosos — A Saga Completa','Reviva os melhores momentos da saga mais veloz do cinema.')">
+      <div class="iframe-wrapper">
+        <div class="iframe-overlay"><div class="play-btn">▶</div></div>
+        <span class="card-badge race">Corrida</span>
+        <span class="duration">2:52</span>
+        <iframe src="https://www.youtube.com/embed/uisBaTkQAEs?rel=0&modestbranding=1" title="Fast Furious Classic" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <div class="card-body">
+        <div class="channel-avatar" style="background:linear-gradient(135deg,#fbbf24,#ff6b00)">S</div>
+        <div class="card-info">
+          <div class="card-title">Velozes &amp; Furiosos — A Saga Completa</div>
+          <div class="card-meta">
+            <span class="channel-name">The Fast Saga</span>
+            <span>310M views · 2016</span>
+          </div>
+          <div class="rating"><span class="stars">★★★★★</span><span class="rating-num">9.5</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /video-grid -->
+
+  <!-- ══════════════════════════════════════════════════════════════
+       MODAL PLAYER
+  ══════════════════════════════════════════════════════════════════ -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOutside(event)">
+    <div class="modal" id="modalBox">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle">Título do Filme</span>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-player">
+        <iframe id="modalIframe" src="" title="Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="modal-footer">
+        <p class="modal-desc" id="modalDesc">Descrição do filme.</p>
+        <div class="modal-actions">
+          <button onclick="closeModal()">✕ Fechar</button>
+          <button onclick="openYouTube()">▶ Abrir no YouTube</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════════════════════ -->
+  <footer>
+    <p>Feito com ❤️ e muito 🔥 por <strong>CineAção</strong> — Todos os trailers pertencem aos seus respectivos detentores de direitos.</p>
+    <p style="margin-top:6px;font-size:.75rem;">Os vídeos são incorporados diretamente do YouTube via iframe embed.</p>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════════════════════════════════════ -->
+  <script>
+    /* ── Modal ──────────────────────────────────────────────────── */
+    let currentVideoId = '';
+
+    function openModal(videoId, title, desc) {
+      currentVideoId = videoId;
+      document.getElementById('modalTitle').innerHTML = title;
+      document.getElementById('modalDesc').innerHTML = desc;
+      document.getElementById('modalIframe').src =
+        `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+      document.getElementById('modalBackdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      document.getElementById('modalIframe').src = '';
+      document.body.style.overflow = '';
+    }
+
+    function closeModalOutside(e) {
+      if (e.target === document.getElementById('modalBackdrop')) closeModal();
+    }
+
+    function openYouTube() {
+      window.open(`https://www.youtube.com/watch?v=${currentVideoId}`, '_blank');
+    }
+
+    /* Close modal on Escape key */
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    /* ── Category Filter ────────────────────────────────────────── */
+    function filterCategory(btn, cat) {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('#videoGrid .video-card').forEach(card => {
+        if (cat === 'all' || card.dataset.cat === cat) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    /* ── Search Filter ──────────────────────────────────────────── */
+    function filterCards() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      document.querySelectorAll('#videoGrid .video-card').forEach(card => {
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        card.style.display = (!q || title.includes(q)) ? '' : 'none';
+      });
+    }
+
+    /* Also filter on Enter key */
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') filterCards();
+    });
+
+    /* ── Overlay dismiss on iframe click ────────────────────────── */
+    document.querySelectorAll('.video-card').forEach(card => {
+      card.addEventListener('click', function (e) {
+        /* If user clicks the overlay inside the card, open modal instead */
+        const overlay = this.querySelector('.iframe-overlay');
+        if (overlay && !overlay.classList.contains('hidden')) {
+          overlay.classList.add('hidden');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
